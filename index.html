@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Minecraft統合版のtellrawコマンドをビジュアルブロックで簡単に作成できるエディター">
+    <title>Tellraw Editor - by moyashi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">⚡</span>
+                    Tellraw Editor
+                </h1>
+                <span class="badge">Bedrock Edition</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- コマンドタイプ選択 -->
+            <section class="command-type-section">
+                <label class="section-label">コマンドタイプ</label>
+                <div class="command-type-buttons">
+                    <button class="type-button active" id="type-tellraw" data-type="tellraw">
+                        <span class="type-icon">💬</span>
+                        <span class="type-name">tellraw</span>
+                        <span class="type-desc">チャット欄に表示</span>
+                    </button>
+                    <button class="type-button" id="type-titleraw" data-type="titleraw">
+                        <span class="type-icon">🎬</span>
+                        <span class="type-name">titleraw</span>
+                        <span class="type-desc">画面に表示</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Titleraw表示位置（titleraw選択時のみ表示） -->
+            <section class="titleraw-position-section" id="titleraw-position-section" style="display: none;">
+                <label class="section-label">表示位置</label>
+                <div class="position-buttons">
+                    <button class="position-button active" data-position="title">
+                        <span class="position-icon">📺</span>
+                        <span class="position-name">title</span>
+                        <span class="position-desc">画面中央（大）</span>
+                    </button>
+                    <button class="position-button" data-position="subtitle">
+                        <span class="position-icon">📝</span>
+                        <span class="position-name">subtitle</span>
+                        <span class="position-desc">画面中央（小）</span>
+                    </button>
+                    <button class="position-button" data-position="actionbar">
+                        <span class="position-icon">📊</span>
+                        <span class="position-name">actionbar</span>
+                        <span class="position-desc">アクションバー</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ターゲットセレクター -->
+            <section class="target-section">
+                <label class="section-label">ターゲットセレクター</label>
+                <div class="target-selector">
+                    <select id="target-select" class="target-dropdown">
+                        <option value="@a">@a - 全プレイヤー</option>
+                        <option value="@p">@p - 最も近いプレイヤー</option>
+                        <option value="@s">@s - コマンド実行者</option>
+                        <option value="@r">@r - ランダムなプレイヤー</option>
+                        <option value="custom">カスタム...</option>
+                    </select>
+                    <input type="text" id="custom-target" class="custom-target-input"
+                        placeholder="カスタムセレクター (例: @a[tag=admin])" style="display: none;">
+                </div>
+            </section>
+
+            <!-- ブロックパレット -->
+            <section class="palette-section">
+                <label class="section-label">ブロックパレット</label>
+                <div class="block-palette">
+                    <button class="palette-block block-text" data-type="text">
+                        <span class="block-icon">T</span>
+                        <span class="block-name">Text</span>
+                    </button>
+                    <button class="palette-block block-selector" data-type="selector">
+                        <span class="block-icon">@</span>
+                        <span class="block-name">Selector</span>
+                    </button>
+                    <button class="palette-block block-score" data-type="score">
+                        <span class="block-icon">#</span>
+                        <span class="block-name">Score</span>
+                    </button>
+                    <button class="palette-block block-translate" data-type="translate">
+                        <span class="block-icon">🌐</span>
+                        <span class="block-name">Translate</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- エディターエリア -->
+            <section class="editor-section">
+                <label class="section-label">エディターエリア</label>
+                <div class="editor-area" id="editor-area">
+                    <div class="editor-placeholder" id="editor-placeholder">
+                        <span class="placeholder-icon">📦</span>
+                        <p>上のパレットからブロックを追加してください</p>
+                        <p class="placeholder-hint">ブロックはドラッグで並び替えできます</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 生成コマンド -->
+            <section class="output-section">
+                <label class="section-label">生成コマンド</label>
+                <div class="output-container">
+                    <pre class="command-output" id="command-output">/tellraw @a {"rawtext":[]}</pre>
+                    <button class="copy-button" id="copy-button" title="クリップボードにコピー">
+                        <span class="copy-icon">📋</span>
+                        <span class="copy-text">コピー</span>
+                    </button>
+                </div>
+                <div class="copy-feedback" id="copy-feedback">コピーしました！</div>
+            </section>
+        </main>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>Made by Moyashi using Antigravity</p>
+        </footer>
+    </div>
+
+    <!-- ブロック編集モーダル -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="block-modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">ブロック編集</h2>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 動的に内容が挿入される -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel">キャンセル</button>
+                <button class="btn btn-primary" id="modal-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
